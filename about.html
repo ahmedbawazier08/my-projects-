@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Assistant & Hospital Locator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #f7fafc;
+            color: #2d3748;
+        }
+        h1 {
+            color: #2b6cb0;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+        .typing-section {
+            max-width: 500px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        textarea:focus {
+            border-color: #3182ce;
+            outline: none;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px 20px;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #2b6cb0;
+        }
+        .clear-btn {
+            background-color: #e2e8f0;
+            color: #4a5568;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+        .clear-btn:hover {
+            background-color: #cbd5e0;
+        }
+        .ai-box {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 10px;
+            text-align: left;
+            display: none;
+        }
+        .ai-box h3 {
+            margin-top: 0;
+            color: #2b6cb0;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+        .section-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+        .memory-box {
+            background-color: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #2c5282;
+        }
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+        .hospital-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 18px;
+            background-color: #38a169;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .hospital-btn:hover {
+            background-color: #2f855a;
+        }
+        .disclaimer {
+            font-size: 0.8rem;
+            color: #e53e3e;
+            margin-top: 20px;
+            font-style: italic;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #aa51ab;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Health Issue Analysis & Hospital Tool</h1>
+    <div class="subtitle">AI Diagnostic Assistant with Location Tooling & Session Memory</div>
+
+    <!-- Typing Section -->
+    <div class="typing-section">
+        <label for="user-text">Describe your symptoms:</label>
+        <textarea id="user-text" placeholder="E.g., I have a high fever, severe headache, and dizzy spells..."></textarea>
+        <button class="btn" onclick="runAIWithHospitalTool()">Analyze & Find Nearby Hospitals</button>
+        <div style="text-align: right;">
+            <button class="clear-btn" onclick="clearAIMemory()">Reset AI Memory</button>
+        </div>
+    </div>
+
+    <!-- AI Response Box -->
+    <div id="ai-response" class="ai-box">
+        <h3>AI Health Assessment Report</h3>
+        
+        <div class="section-title">🔍 Comprehensive Analysis:</div>
+        <ul id="guesses-list"></ul>
+
+        <div class="section-title">🩺 Recommended Specialist:</div>
+        <p id="specialist-output" style="color: #2b6cb0; font-weight: bold; margin-top: 0;"></p>
+
+        <!-- Memory Context Banner -->
+        <div id="memory-container" class="memory-box" style="display: none;">
+            <strong>🧠 AI Session Memory Insights:</strong>
+            <p id="memory-text" style="margin: 5px 0 0 0;"></p>
+        </div>
+
+        <div class="section-title">🏥 Local Hospital Finder Tool:</div>
+        <p id="location-status" style="color: #718096; font-size: 0.9rem;">Click the button below to locate hospitals near your current position.</p>
+        <div id="hospital-action-area"></div>
+
+        <div class="disclaimer">
+            * Disclaimer: This is an educational coding project simulation. In a real medical emergency, always call your local emergency number immediately.
+        </div>
+    </div>
+
+    <div>
+        <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+
+    <!-- JavaScript with Conversational AI & Geolocation Tool -->
+    <script>
+        function runAIWithHospitalTool() {
+            const textarea = document.getElementById("user-text");
+            const rawText = textarea.value.trim();
+            const text = rawText.toLowerCase();
+
+            if (rawText === "") {
+                alert("Please type a description of your symptoms first!");
+                return;
+            }
+
+            // 1. MEMORY SYSTEM: Load existing history from sessionStorage
+            let history = JSON.parse(sessionStorage.getItem("symptomHistory")) || [];
+            
+            // Add current symptom to memory log
+            history.push({
+                symptom: rawText,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+
+            // Keep only the last 5 entries to maintain a light memory context
+            if (history.length > 5) {
+                history.shift();
+            }
+            
+            // Save updated memory back to sessionStorage
+            sessionStorage.setItem("symptomHistory", JSON.stringify(history));
+
+            // DOM Elements
+            const responseBox = document.getElementById("ai-response");
+            const guessesList = document.getElementById("guesses-list");
+            const specialistOutput = document.getElementById("specialist-output");
+            const memoryContainer = document.getElementById("memory-container");
+            const memoryText = document.getElementById("memory-text");
+            const locationStatus = document.getElementById("location-status");
+            const hospitalActionArea = document.getElementById("hospital-action-area");
+
+            // Reset view
+            guessesList.innerHTML = "";
+            hospitalActionArea.innerHTML = "";
+            memoryContainer.style.display = "none";
+
+            // 2. CONVERSATIONAL KNOWLEDGE BASE: Thorough, descriptive responses
+            let responseTitle = "";
+            let detailedExplanation = "";
+            let specialist = "";
+            let lifestyleAdvice = "";
+
+            if (text.includes("chest") || text.includes("heart") || text.includes("shortness of breath") || text.includes("palpitations")) {
+                responseTitle = "Cardiovascular & Respiratory Consideration";
+                detailedExplanation = "When dealing with chest discomfort, shortness of breath, or palpitations, it's essential to evaluate both cardiac pathways and surrounding muscular or gastric structures. Often, stress-induced muscle tension or acid reflux can mimic chest tightness, but ruling out primary cardiovascular strain is always the top priority.";
+                specialist = "Cardiologist or Immediate Emergency Evaluation";
+                lifestyleAdvice = "Rest immediately in a comfortable, seated position, avoid sudden physical exertion, and monitor your breathing closely.";
+            } else if (text.includes("stomach") || text.includes("belly") || text.includes("nausea") || text.includes("vomit") || text.includes("diarrhea")) {
+                responseTitle = "Gastrointestinal & Digestive Assessment";
+                detailedExplanation = "Your symptoms point toward an acute digestive upset, which can range from dietary intolerance or mild gastritis to a transient viral bug affecting the GI tract. The digestive system is closely tied to stress levels and hydration, meaning minor shifts in routine can trigger significant discomfort.";
+                specialist = "Gastroenterologist or Primary Care Physician";
+                lifestyleAdvice = "Focus on slow rehydration with clear fluids, eat bland foods (like crackers or rice) once nausea subsides, and avoid heavy or spicy meals.";
+            } else if (text.includes("head") || text.includes("migraine") || text.includes("dizzy") || text.includes("vertigo")) {
+                responseTitle = "Neurological & Vestibular Consideration";
+                detailedExplanation = "Headaches and dizziness frequently stem from a combination of tension, dehydration, screen fatigue, or inner-ear fluid fluctuations (vestibular imbalance). When the body experiences mild dehydration or prolonged physical tension, it often manifests as head pressure or lightheadedness.";
+                specialist = "Neurologist or General Practitioner";
+                lifestyleAdvice = "Step away from screens, drink a full glass of water, and rest in a quiet, dimly lit room for 15 to 30 minutes.";
+            } else if (text.includes("fever") || text.includes("temp") || text.includes("cough") || text.includes("chills") || text.includes("sore throat")) {
+                responseTitle = "Immune Response & Respiratory Overview";
+                detailedExplanation = "Symptoms involving a fever, cough, or sore throat typically indicate that your immune system is actively fighting off an upper respiratory tract infection or seasonal virus. Elevated body temperatures are a natural mechanism the body uses to create a hostile environment for pathogens.";
+                specialist = "Primary Care Physician / Urgent Care Clinic";
+                lifestyleAdvice = "Prioritize total rest, keep yourself well-hydrated with warm teas or water, and monitor your temperature periodically.";
+            } else if (text.includes("back") || text.includes("joint") || text.includes("knee") || text.includes("muscle") || text.includes("pain")) {
+                responseTitle = "Musculoskeletal & Orthopedic Assessment";
+                detailedExplanation = "Discomfort in the back, joints, or muscles usually points toward localized strain, postural fatigue, or micro-inflammation in surrounding connective tissues. The body often responds to repetitive strain or sudden awkward movements by tightening nearby muscles to protect the area.";
+                specialist = "Orthopedist, Physical Therapist, or Rheumatologist";
+                lifestyleAdvice = "Avoid heavy lifting or strenuous twisting, apply gentle heat or cold packs depending on comfort, and practice light stretching.";
+            } else if (text.includes("skin") || text.includes("rash") || text.includes("itch") || text.includes("spots")) {
+                responseTitle = "Dermatological & Immune Sensitivity Overview";
+                detailedExplanation = "Skin irritations, rashes, or sudden itching are often the body's local immune reaction to an environmental allergen, contact irritant, or mild inflammatory flare-up. Skin conditions can be quite revealing of external exposures or systemic sensitivities.";
+                specialist = "Dermatologist";
+                lifestyleAdvice = "Avoid scratching or applying harsh soaps to the area, use fragrance-free moisturizers, and wear loose, breathable clothing.";
+            // 2. CONVERSATIONAL KNOWLEDGE BASE: Thorough, descriptive responses
+            let responseTitle = "";
+            let detailedExplanation = "";
+            let specialist = "";
+            let lifestyleAdvice = "";
+
+            // CRITICAL SAFETY CHECK: Catch toxic or emergency keywords first
+            if (text.includes("poison") || text.includes("poisonous") || text.includes("toxic") || text.includes("overdose") || text.includes("swallowed")) {
+                responseTitle = "CRITICAL TOXICITY ALERT";
+                detailedExplanation = "Ingesting toxic substances or poisonous materials is a severe medical emergency that can rapidly become life-threatening. Do not wait for symptoms to worsen.";
+                specialist = "Immediate Emergency Services (Call 911 / Local Emergency) & Poison Control Center";
+                lifestyleAdvice = "Call emergency services immediately. Do not induce vomiting unless explicitly instructed to do so by medical professionals or Poison Control.";
+            } 
+            else if (text.includes("chest") || text.includes("heart") || text.includes("shortness of breath") || text.includes("palpitations")) {
+                responseTitle = "Cardiovascular & Respiratory Consideration";
+                detailedExplanation = "When dealing with chest discomfort, shortness of breath, or palpitations, it's essential to evaluate both cardiac pathways and surrounding muscular or gastric structures. Often, stress-induced muscle tension or acid reflux can mimic chest tightness, but ruling out primary cardiovascular strain is always the top priority.";
+                specialist = "Cardiologist or Immediate Emergency Evaluation";
+                lifestyleAdvice = "Rest immediately in a comfortable, seated position, avoid sudden physical exertion, and monitor your breathing closely.";
+            } else if (text.includes("stomach") || text.includes("belly") || text.includes("nausea") || text.includes("vomit") || text.includes("diarrhea")) {
+                responseTitle = "Gastrointestinal & Digestive Assessment";
+                detailedExplanation = "Your symptoms point toward an acute digestive upset, which can range from dietary intolerance or mild gastritis to a transient viral bug affecting the GI tract. The digestive system is closely tied to stress levels and hydration, meaning minor shifts in routine can trigger significant discomfort.";
+                specialist = "Gastroenterologist or Primary Care Physician";
+                lifestyleAdvice = "Focus on slow rehydration with clear fluids, eat bland foods (like crackers or rice) once nausea subsides, and avoid heavy or spicy meals.";
+            } else if (text.includes("head") || text.includes("migraine") || text.includes("dizzy") || text.includes("vertigo")) {
+                responseTitle = "Neurological & Vestibular Consideration";
+                detailedExplanation = "Headaches and dizziness frequently stem from a combination of tension, dehydration, screen fatigue, or inner-ear fluid fluctuations (vestibular imbalance). When the body experiences mild dehydration or prolonged physical tension, it often manifests as head pressure or lightheadedness.";
+                specialist = "Neurologist or General Practitioner";
+                lifestyleAdvice = "Step away from screens, drink a full glass of water, and rest in a quiet, dimly lit room for 15 to 30 minutes.";
+            } else if (text.includes("fever") || text.includes("temp") || text.includes("cough") || text.includes("chills") || text.includes("sore throat")) {
+                responseTitle = "Immune Response & Respiratory Overview";
+                detailedExplanation = "Symptoms involving a fever, cough, or sore throat typically indicate that your immune system is actively fighting off an upper respiratory tract infection or seasonal virus. Elevated body temperatures are a natural mechanism the body uses to create a hostile environment for pathogens.";
+                specialist = "Primary Care Physician / Urgent Care Clinic";
+                lifestyleAdvice = "Prioritize total rest, keep yourself well-hydrated with warm teas or water, and monitor your temperature periodically.";
+            } else if (text.includes("back") || text.includes("joint") || text.includes("knee") || text.includes("muscle") || text.includes("pain")) {
+                responseTitle = "Musculoskeletal & Orthopedic Assessment";
+                detailedExplanation = "Discomfort in the back, joints, or muscles usually points toward localized strain, postural fatigue, or micro-inflammation in surrounding connective tissues. The body often responds to repetitive strain or sudden awkward movements by tightening nearby muscles to protect the area.";
+                specialist = "Orthopedist, Physical Therapist, or Rheumatologist";
+                lifestyleAdvice = "Avoid heavy lifting or strenuous twisting, apply gentle heat or cold packs depending on comfort, and practice light stretching.";
+            } else if (text.includes("skin") || text.includes("rash") || text.includes("itch") || text.includes("spots")) {
+                responseTitle = "Dermatological & Immune Sensitivity Overview";
+                detailedExplanation = "Skin irritations, rashes, or sudden itching are often the body's local immune reaction to an environmental allergen, contact irritant, or mild inflammatory flare-up. Skin conditions can be quite revealing of external exposures or systemic sensitivities.";
+                specialist = "Dermatologist";
+                lifestyleAdvice = "Avoid scratching or applying harsh soaps to the area, use fragrance-free moisturizers, and wear loose, breathable clothing.";
+            } else {
+                responseTitle = "General Physiological & Fatigue Overview";
+                detailedExplanation = "The symptoms you've described suggest a mix of general fatigue, possible mild systemic inflammation, or a transient response to daily stress and low hydration. When our sleep cycles or daily routines are disrupted, the body frequently signals a need for recovery and balance.";
+                specialist = "General Practitioner (GP) for a baseline health panel";
+                lifestyleAdvice = "Prioritize a full night of restorative sleep, maintain steady hydration, and take gentle breaks throughout your day.";
+            }
+
+            // Populate conversational breakdown
+            guessesList.innerHTML = `
+                <li style="margin-bottom: 12px;"><strong>${responseTitle}:</strong> ${detailedExplanation}</li>
+                <li style="margin-bottom: 12px;"><strong>Key Takeaway & Next Steps:</strong> ${lifestyleAdvice}</li>
+            `;
+
+            specialistOutput.innerText = specialist;
+
+            // 3. MEMORY INSIGHTS: Analyze previous sessions and provide contextual memory notes
+            if (history.length > 1) {
+                memoryContainer.style.display = "block";
+                const previousCount = history.length - 1;
+                const pastSymptomsList = history.slice(0, -1).map(h => `"${h.symptom}"`).join(", ");
+                
+                memoryText.innerHTML = `You have logged <strong>${previousCount} previous symptom entry(ies)</strong> during this session (${pastSymptomsList}). <br>` +
+                    `<em>Note: If multiple symptoms are persisting or occurring simultaneously, present this full timeline to your doctor.</em>`;
+            }
+
+            responseBox.style.display = "block";
+
+            // 4. TOOL EXECUTION: Browser Geolocation API
+            locationStatus.innerText = "Requesting your location to find nearby hospitals...";
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        locationStatus.innerText = "Location acquired successfully!";
+                        
+                        hospitalActionArea.innerHTML = `
+                            <a href="https://www.google.com/maps/search/hospital/@${lat},${lon},14z" target="_blank" class="hospital-btn">
+                                📍 Open Nearest Hospitals Map
+                            </a>
+                        `;
+                    },
+                    function(error) {
+                        locationStatus.innerText = "Location access was denied or unavailable. You can still search manually:";
+                        hospitalActionArea.innerHTML = `
+                            <a href="https://www.google.com/maps/search/hospital" target="_blank" class="hospital-btn">
+                                📍 Search Hospitals on Google Maps
+                            </a>
+                        `;
+                    }
+                );
+            } else {
+                locationStatus.innerText = "Geolocation is not supported by your browser.";
+                hospitalActionArea.innerHTML = `
+                    <a href="https://www.google.com/maps/search/hospital" target="_blank" class="hospital-btn">
+                        📍 Search Hospitals on Google Maps
+                    </a>
+                `;
+            }
+        }
+
+        // Helper function to clear memory
+        function clearAIMemory() {
+            sessionStorage.removeItem("symptomHistory");
+            document.getElementById("user-text").value = "";
+            document.getElementById("ai-response").style.display = "none";
+            alert("AI session memory has been cleared!");
+        }
+    </script>
+
+</body>
+</html>
